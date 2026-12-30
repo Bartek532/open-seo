@@ -59,7 +59,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - name: Write .env.selfhost
-        run: printf '%s' "$ENV_SELFHOST" > .env.selfhost
+        run: |
+          printf '%s' "$ENV_SELFHOST" > .env.selfhost
+          printf '\nCUSTOM_DOMAIN=seo.zagroda.fyi\n' >> .env.selfhost
         env:
           ENV_SELFHOST: ${{ secrets.ENV_SELFHOST }}
 
