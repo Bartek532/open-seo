@@ -1,3 +1,4 @@
+import { CloroLiveSearch } from "./client";
 import { CLORO_USD_PER_CREDIT } from "./pricing";
 import { fetchCloroTaskResult, monitorCloro, postCloroTasks } from "./tasks";
 import { mapCloroGoogleResultToSerpItems } from "@/server/lib/cloro/serp-mapper";
@@ -84,13 +85,13 @@ function buildCloroGooglePayload(input: SerpQuery) {
 
 export async function fetchCloroLiveSerp(
   input: SerpQuery,
-  timeoutMs?: number,
+  options?: { timeoutMs?: number; signal?: AbortSignal },
 ): Promise<DataforseoApiResponse<SerpLiveItem[]>> {
   return monitorCloro(
     "google",
     buildCloroGooglePayload(input),
     mapCloroGoogleResultToSerpItems,
-    { timeoutMs },
+    { ...options, retryFor: CloroLiveSearch.Serp },
   );
 }
 

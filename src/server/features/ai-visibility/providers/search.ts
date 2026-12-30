@@ -211,7 +211,10 @@ export type LiveBatchInput<Task extends AiTaskRef = AiTask> =
   | AiLiveTask<Task>[]
   | AiTaskBatch<Task>;
 
-export type PromptResearchCheck = ResearchMeter & { deadline: number };
+export type PromptResearchCheck = ResearchMeter & {
+  deadline: number;
+  finishCloro: (disconnected: boolean) => void;
+};
 
 /** One paid attempt. The workflow checkpoints the remaining prompts before retrying. */
 export async function searchLive(
@@ -250,8 +253,8 @@ export async function searchLive(
     return true;
   };
   async function finish(task: AiLiveTask, result: Answer, attempts: number) {
-    // The Cloro client handles explicit free refusals. Other live failures
-    // can hide a paid search, so don't start another workflow attempt.
+    // Cloro handles retries inside the original deadline and credit hold.
+    // A new workflow attempt would reset both.
     const canRetry = !research && provider !== "cloro";
     if (
       result.status === "failed" &&

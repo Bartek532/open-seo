@@ -80,6 +80,7 @@ binding authorization failed".
 | `LOOPS_TRANSACTIONAL_RESET_PASSWORD_ID`   | Password-reset template ID                          |
 | `LOOPS_TRANSACTIONAL_INVITATION_ID`       | Invitation template ID                              |
 | `LOOPS_TRANSACTIONAL_ACCOUNT_DELETION_ID` | Account deletion confirmation template ID           |
+| `LOOPS_TRANSACTIONAL_ACCOUNT_KEPT_ID`     | Turns "Keep my account" on; optional                |
 | `POSTHOG_PROJECT_ID`                      | PostHog project, for account deletion               |
 | `POSTHOG_API_HOST`                        | PostHog app host behind a proxy; optional           |
 | `LOOPS_PRODUCT_UPDATES_LIST_ID`           | Product-updates mailing list ID; optional           |
@@ -89,6 +90,9 @@ binding authorization failed".
 | `POSTHOG_HOST`                            | Existing analytics ingestion host                   |
 | `OPENROUTER_MODEL`                        | Optional model override                             |
 | `OPENSEO_TELEMETRY_DISABLED`              | Optional telemetry setting                          |
+| `TEAM_DOMAIN`                             | Cloudflare Access team URL, for the staff site      |
+| `STAFF_HOST`                              | The staff site's address; optional (unset = off)    |
+| `STAFF_ACCESS_AUD`                        | Audience tag of the staff site's Access application |
 | `TRUSTPILOT_BUSINESS_UNIT_ID`             | Trustpilot business unit; optional                  |
 | `TRUSTPILOT_BUSINESS_USER_ID`             | Trustpilot business user; optional                  |
 | `TRUSTPILOT_TEMPLATE_ID`                  | Trustpilot invitation template; optional            |
@@ -120,6 +124,22 @@ another click.
 
 OpenAI's account security notifications (back-channel logout) are not
 implemented, so leave "Automatic logout" off in OpenAI Platform.
+
+### Staff site
+
+Optional. What it does is in
+[account-deletion.md](account-deletion.md#staff-site). In Cloudflare Zero Trust,
+create one self-hosted Access application for the staff address, with no path,
+that allows only our staff's emails. Turn Managed OAuth on, which is how an AI
+client signs in to `/mcp`. Under its settings, allow the redirect URIs of the
+web AI clients we use, and turn on **Allow localhost clients** and **Allow
+loopback clients** for those on our own computers, such as Claude Code.
+
+Then set `TEAM_DOMAIN`, `STAFF_HOST` and `STAFF_ACCESS_AUD` and deploy, which
+adds the address to the Worker. Create the application first: without it, the
+site answers 403 to everyone. In an AI client, connect to
+`https://<STAFF_HOST>/mcp` and leave its approval prompt on for
+`restore_account` and `delete_account`.
 
 ### Hyperdrive
 
